@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>DUMP STITCH – Generatore PES minimale</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+input, button, select { margin: 0.5rem 0; padding: 0.5rem; }
+pre { background: #f4f4f4; padding: 1rem; overflow: auto; font-size: 12px; }
+#preview { max-width: 100%; border: 1px solid #ccc; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>DUMP STITCH – Solo generazione PES</h1>
+<p>Carica un’immagine (preferibilmente semplice, pochi colori solidi). Usa solo il motore frontend di DumbStitch, senza auth.</p>
+
+<input type="file" id="file" accept="image/*">
+<label>Dimensione massima (mm): <input type="number" id="size" value="100" min="20" max="300"></label>
+<button id="go">Digitalizza e scarica PES</button>
+
+<canvas id="preview" width="400" height="300"></canvas>
+<pre id="log">Pronto.</pre>
+
+<script src="stitchKit.js"></script>
+<script>
+const log = msg => document.getElementById('log').textContent += '\n' + msg;
+const fileIn = document.getElementById('file');
+const sizeIn = document.getElementById('size');
+const btn = document.getElementById('go');
+const canvas = document.getElementById('preview');
+const ctx = canvas.getContext('2d');
+
+btn.onclick = async () => {
+  const f = fileIn.files[0];
+  if (!f) return log('Seleziona un file.');
+  log('Caricamento...');
+  const img = new Image();
+  img.src = URL.createObjectURL(f);
+  await img.decode();
+  const maxMm = +sizeIn.value || 100;
+  const scale = Math.min(1, maxMm / Math.max(img.width, img.height) * 10); // rough px-to-mm
+  const w = Math.round(img.width * scale);
+  const h = Math.round(img.height * scale);
+  canvas.width = w; canvas.height = h;
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h);
+  log(`Immagine ${w}x${h} px`);
+
+  try {
+    const input = {
+      rgba: data.data,
+      w, h,
+      pxmm: 10, // approx
+      settings: { maxColors: 8, spacing: 0.4 }
+    };
+    log('Digitalizzazione in corso...');
+    const result = window.StitchKit.digitize(input);
+    log(`Blocchi: ${result.blocks ? result.blocks.length : 0}`);
+    if (!result.blocks || !result.blocks.length) {
+      log('Nessun punto generato. Prova un’immagine più semplice.');
+      return;
+    }
+    const pes = window.StitchKit.writePES(result.blocks, f.name.replace(/\.[^.]+$/, ''));
+    const blob = new Blob([pes], { type: 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (f.name.replace(/\.[^.]+$/, '') || 'design') + '.pes';
+    a.click();
+    log('File PES scaricato!');
+  } catch (e) {
+    log('Errore: ' + e.message);
+    console.error(e);
+  }
+};
+</script>
+</body>
+</html>
