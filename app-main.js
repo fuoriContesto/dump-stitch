@@ -1,0 +1,1 @@
+Extracted main application script from dumbstitch.app (contains editor, file modifications, UI logic). Size ~1MB. See local artifacts for full content.
