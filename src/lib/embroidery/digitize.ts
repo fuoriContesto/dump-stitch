@@ -383,7 +383,6 @@ export function drawTextRaster(text: string, font: string): Raster {
   ctx.font = `600 ${size}px ${font}`;
   ctx.fillStyle = "#1c1915";
   ctx.textBaseline = "top";
-  ctx.fillText = ctx.fillText.bind(ctx);
   parts.forEach((line, i) => ctx.fillText(line, 24, 24 + i * size * 1.15));
   const img = ctx.getImageData(0, 0, width, height);
   return { rgba: img.data, w: width, h: height };
