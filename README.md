@@ -1,13 +1,7 @@
 # Dump Stitch
 
-Studio di ricamo senza account e senza lucchetti.
+App per trasformare un'immagine o un testo in un file da ricamo (PES, DST, JEF, EXP, VP3, XXX). I punti li genera `src/lib/embroidery/stitch-kit.js`.
 
-- Immagine o testo → punti
-- Apri un file PES, DST, JEF, EXP, VP3, XXX
-- Ricolora, scala, ruota, specchia, togli un filo
-- Risalva in tutti e sei i formati
+Il codice che gira in anteprima è la radice di questo repository, branch `main`.
 
-Il codice dello studio è in [`studio/`](studio/). I lettori e gli scrittori dei file sono [`@guillaumemmm/tsembroidery`](https://github.com/GuillaumeMMM/tsembroidery) (MIT).
-
-`minimal-demo.html` resta il primo estratto, solo generazione. L’app usabile è lo studio.
-
+Quando si dice di salvare tutto, il commit va su `main` di [fuoriContesto/dump-stitch](https://github.com/fuoriContesto/dump-stitch). La cartella `studio/` non si usa più.
